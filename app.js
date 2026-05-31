@@ -1,5 +1,5 @@
-let datos = localStorage.getItem('datos');
-datos = JSON.parse(datos)
+
+
 let valorAPB = 22000;
 
 const inputUB =
@@ -13,7 +13,11 @@ const filtro =
 const dni =
     document.getElementById("dni");
 
+let datos = localStorage.getItem('datos');
+if (datos != null ){
+datos = JSON.parse(datos)
 renderTabla(datos)
+}
 
 
 function normalizarTexto(texto) {
@@ -445,7 +449,7 @@ async function imprimirPDF() {
         doc.lastAutoTable.finalY + 10
     );
     if(dni.value != '' && (dni.value).length >=7){
-    doc.save(`detalle${dni.value}.pdf`);}else{
+    doc.save(`detalle_${dni.value}.pdf`);}else{
         alert('Ingrese DNI Válido.')
     }
 }
@@ -458,6 +462,7 @@ filtro.addEventListener(
     "input",
     filtrarTabla
 );
+filtro.addEventListener('click',()=>{filtro.value = '';filtrarTabla()})
 
 cargarDatos();
 cargarUBC();

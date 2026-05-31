@@ -1,11 +1,19 @@
-let datos = [];
+let datos = localStorage.getItem('datos');
+datos = JSON.parse(datos)
 let valorAPB = 22000;
 
 const inputUB =
     document.getElementById("valorUB");
 
+inputUB.value = localStorage.getItem('ubc')
+
 const filtro =
     document.getElementById("filtro");
+
+const dni =
+    document.getElementById("dni");
+
+renderTabla(datos)
 
 
 function normalizarTexto(texto) {
@@ -54,6 +62,10 @@ async function cargarDatos() {
 
         datos =
             json.determinaciones;
+
+        const datosLocal = JSON.stringify(datos)
+
+        localStorage.setItem('datos',datosLocal)
 
         renderTabla();
 
@@ -114,6 +126,7 @@ function actualizarValores() {
 
     const valorUB =
         parseFloat(inputUB.value) || 0;
+
 
     const filas =
         document.querySelectorAll(
@@ -222,25 +235,22 @@ function agregarItem(boton) {
 
     nuevaFila.innerHTML = `
         <td>${codigo}</td>
-
         <td>${determinacion}</td>
-
         <td>${ub}</td>
 
-        <td class="valorResumen">
+        <td
+            class="valorResumen"
+            data-valor-original="${valor}"
+        >
             ${valor}
         </td>
 
         <td>
-
-            <button
-                onclick="eliminarItem(this)"
-            >
+            <button onclick="eliminarItem(this)">
                 X
             </button>
-
         </td>
-    `;
+`;
 
     tbody.appendChild(nuevaFila);
 
@@ -257,9 +267,12 @@ function eliminarItem(boton) {
 function actualizarTotal() {
 
     const valores =
-        document.querySelectorAll(
-            ".valorResumen"
-        );
+        document.querySelectorAll(".valorResumen");
+
+    // Restaurar todos los valores originales
+    valores.forEach(v => {
+        v.textContent = v.dataset.valorOriginal;
+    });
 
     let total = 0;
 
@@ -267,7 +280,7 @@ function actualizarTotal() {
 
         const numero =
             parseFloat(
-                v.textContent
+                v.dataset.valorOriginal
                     .replace(/[^0-9,-]+/g, "")
                     .replace(".", "")
                     .replace(",", ".")
@@ -276,10 +289,42 @@ function actualizarTotal() {
         total += numero;
     });
 
-    document.getElementById(
-        "totalFinal"
-    ).textContent =
-        total.toLocaleString(
+    // Redondear al centenar más cercano
+    const totalRedondeado =
+        Math.round(total / 100) * 100;
+
+    const diferencia =
+        totalRedondeado - total;
+
+    // Aplicar la diferencia SOLO al último item
+    if (valores.length > 0 && diferencia !== 0) {
+
+        const ultimo =
+            valores[valores.length - 1];
+
+        let valorUltimo =
+            parseFloat(
+                ultimo.dataset.valorOriginal
+                    .replace(/[^0-9,-]+/g, "")
+                    .replace(".", "")
+                    .replace(",", ".")
+            );
+
+        valorUltimo += diferencia;
+
+        ultimo.textContent =
+            valorUltimo.toLocaleString(
+                "es-AR",
+                {
+                    style: "currency",
+                    currency: "ARS"
+                }
+            );
+    }
+
+    document.getElementById("totalFinal")
+        .textContent =
+        totalRedondeado.toLocaleString(
             "es-AR",
             {
                 style: "currency",
@@ -305,6 +350,8 @@ async function cargarUBC() {
                 .replace(",", ".");
 
         inputUB.value = parseFloat(ubcLimpio);
+
+        localStorage.setItem('ubc',ubcLimpio)
 
         actualizarValores();
 
@@ -397,8 +444,10 @@ async function imprimirPDF() {
         14,
         doc.lastAutoTable.finalY + 10
     );
-
-    doc.save("detalle.pdf");
+    if(dni.value != '' && (dni.value).length >=7){
+    doc.save(`detalle${dni.value}.pdf`);}else{
+        alert('Ingrese DNI Válido.')
+    }
 }
 inputUB.addEventListener(
     "input",

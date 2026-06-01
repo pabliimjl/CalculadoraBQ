@@ -99,7 +99,7 @@ function renderTabla() {
         tr.innerHTML = `
             <td>${item.codigo}</td>
 
-            <td>${item.determinacion}</td>
+            <td class="celda-clicable" onclick="agregarItem(this)">${item.determinacion}</td>
 
             <td class="ub">
                 ${item.ub}
@@ -107,16 +107,6 @@ function renderTabla() {
 
             <td class="precio">
                 -
-            </td>
-
-            <td>
-
-                <button
-                    onclick="agregarItem(this)"
-                >
-                    +
-                </button>
-
             </td>
         `;
 
@@ -213,12 +203,24 @@ function filtrarTabla() {
     });
 }
 function agregarItem(boton) {
+    filtro.value = ""
+    filtrarTabla()
 
     const fila =
         boton.closest("tr");
 
     const codigo =
         fila.children[0].textContent;
+    const yaExiste = Array.from(
+        document.querySelectorAll("#tablaResumen tbody tr")
+    ).some(tr =>
+        tr.children[0].textContent.trim() === codigo.trim()
+    );
+
+    if (yaExiste) {
+        alert('La determinación ya fue agregada.')
+        return; // o mostrar un mensaje
+    }
 
     const determinacion =
         fila.children[1].textContent;

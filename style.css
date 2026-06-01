@@ -1,3 +1,12 @@
+
+.celda-clicable {
+    cursor: pointer;
+    color: #007bff; /* Opcional: un color azul para indicar que es un link */
+}
+.celda-clicable:hover {
+    text-decoration: underline;
+}
+
 body {
 
     font-family: Arial, sans-serif;

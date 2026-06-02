@@ -93,21 +93,24 @@ function renderTabla() {
 
     datos.forEach(item => {
 
+        if (
+            item.codigo == null ||
+            item.determinacion == null ||
+            item.ub == null
+        ) {
+            return;
+        }
+
         const tr =
             document.createElement("tr");
 
         tr.innerHTML = `
             <td>${item.codigo}</td>
-
-            <td class="celda-clicable" onclick="agregarItem(this)">${item.determinacion}</td>
-
-            <td class="ub">
-                ${item.ub}
+            <td class="celda-clicable" onclick="agregarItem(this)">
+                ${item.determinacion}
             </td>
-
-            <td class="precio">
-                -
-            </td>
+            <td class="ub">${item.ub}</td>
+            <td class="precio">-</td>
         `;
 
         tbody.appendChild(tr);

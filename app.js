@@ -1,6 +1,6 @@
 
 
-let valorAPB = 22000;
+let valorAPB = 25000;
 
 const inputUB =
     document.getElementById("valorUB");

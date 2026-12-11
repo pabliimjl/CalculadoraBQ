@@ -42,6 +42,43 @@ async function cargarAPB() {
 
         actualizarValores();
 
+	const tbody2 =
+        document.querySelector(
+            "#tablaResumen tbody"
+        );
+
+    const nuevaFila =
+        document.createElement("tr");
+
+    nuevaFila.innerHTML = `
+        <td>660001</td>
+        <td>ACTO BIOQUÍMICO N</td>
+        <td>3</td>
+
+        <td
+            class="valorResumen"
+            data-valor-original="${valorAPB.toLocaleString(
+                "es-AR",
+                {
+                    style: "currency",
+                    currency: "ARS"
+                }
+            )}"
+        >
+            ${valorAPB}
+        </td>
+
+        <td>
+            <button onclick="eliminarItem(this)">
+                X
+            </button>
+        </td>
+        `;
+
+    tbody2.appendChild(nuevaFila);
+
+    actualizarTotal();
+
     } catch (error) {
 
         console.error(
@@ -468,6 +505,7 @@ filtro.addEventListener(
     filtrarTabla
 );
 filtro.addEventListener('click',()=>{filtro.value = '';filtrarTabla()})
+
 
 cargarDatos();
 cargarUBC();
